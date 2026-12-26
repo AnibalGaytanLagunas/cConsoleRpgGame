@@ -1,0 +1,21 @@
+# Code::Blocks
+bin/
+obj/
+*.layout
+*.depend
+
+# Archivos compilados C/C++
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Windows
+Thumbs.db
+Desktop.ini
