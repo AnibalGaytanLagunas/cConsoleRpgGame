@@ -1,79 +1,109 @@
+
 #include <iostream>
-#include <conio.h> //getche
-#include <windows.h> //SetConsoleCursorPosition
-#include <locale.h> //setlocale
-#include <stdio.h> //getch
+#include <cstdio>
+#include <cstdlib>
+#include <conio.h>
+#include <windows.h>
+#include <locale.h>
 
-#define KEY_UP 72
-#define KEY_DOWN 80
-#define KEY_LEFT 75
-#define KEY_RIGHT 77
-#define SPACEBAR 32
-#define ROJO    "\x1b[31m"
-#define VERDE   "\x1b[32m"
-#define AMARILLO "\x1b[33m"
-#define AZUL    "\x1b[34m"
-#define RESET   "\x1b[0m"
-#define FILAS 29
-#define ANCHO 120
+// Códigos de las teclas de dirección.
+constexpr int KEY_UP = 72;
+constexpr int KEY_DOWN = 80;
+constexpr int KEY_LEFT = 75;
+constexpr int KEY_RIGHT = 77;
 
-using namespace std;
+// Dimensiones del mapa.
+constexpr int FILAS = 29;
+constexpr int ANCHO = 120;
 
-HANDLE consola = GetStdHandle(STD_OUTPUT_HANDLE);
-COORD cursor;
-char jugador = static_cast<char>(178);
-int pasos = 1;
-int jx = 3;
-int jy = 3;
-int direccion = 0;
-char teclaP;
-bool esXYvalida = false;
+// Configuración del jugador y del mapa.
+constexpr int PASOS = 1;
+constexpr char JUGADOR = static_cast<char>(178);
+constexpr char MURO = static_cast<char>(178);
 
+// Colores ANSI.
+constexpr char ROJO[] = "\x1b[31m";
+constexpr char VERDE[] = "\x1b[32m";
+constexpr char AMARILLO[] = "\x1b[33m";
+constexpr char AZUL[] = "\x1b[34m";
+constexpr char RESET[] = "\x1b[0m";
 
+// Direcciones posibles del jugador.
+enum class Direccion {
+    Arriba,
+    Derecha,
+    Abajo,
+    Izquierda
+};
 
-void gotoxy(int x, int y){
-    cursor.X = x;
-    cursor.Y = y;
+// --------------------------------------------------
+// FUNCIONES DE CONSOLA
+// --------------------------------------------------
+
+void gotoxy(int x, int y) {
+    HANDLE consola = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    COORD cursor;
+    cursor.X = static_cast<SHORT>(x);
+    cursor.Y = static_cast<SHORT>(y);
+
     SetConsoleCursorPosition(consola, cursor);
 }
 
-void imprimir_mapa(char mapa[FILAS][ANCHO]) {
-    for (int y = 0; y < FILAS; y++) {
-        for (int x = 0; x < ANCHO; x++) {
-            putchar(mapa[y][x]);
-        }
-        putchar('\n');
+void ocultar_cursor() {
+    HANDLE consola = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    CONSOLE_CURSOR_INFO info;
+
+    if (GetConsoleCursorInfo(consola, &info)) {
+        info.bVisible = FALSE;
+        SetConsoleCursorInfo(consola, &info);
     }
 }
 
-void ocultar_cursor(void) {
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO info;
-    GetConsoleCursorInfo(hOut, &info);
-    info.bVisible = FALSE;
-    SetConsoleCursorInfo(hOut, &info);
+// --------------------------------------------------
+// FUNCIONES DEL MAPA
+// --------------------------------------------------
+
+void imprimir_mapa(const char mapa[FILAS][ANCHO]) {
+    for (int y = 0; y < FILAS; ++y) {
+        for (int x = 0; x < ANCHO; ++x) {
+            std::putchar(mapa[y][x]);
+        }
+
+        std::putchar('\n');
+    }
 }
 
-void mostrar_cursor(void) {
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    CONSOLE_CURSOR_INFO info;
-    GetConsoleCursorInfo(hOut, &info);
-    info.bVisible = TRUE;
-    SetConsoleCursorInfo(hOut, &info);
+bool validarXY(
+    const char mapa[FILAS][ANCHO],
+    int x,
+    int y
+) {
+    // Comprobar que las coordenadas estén dentro del mapa.
+    if (x < 0 || x >= ANCHO || y < 0 || y >= FILAS) {
+        return false;
+    }
+
+    // Comprobar que la posición no contenga una pared.
+    return mapa[y][x] != MURO;
 }
 
-bool validarXY(char mapa[FILAS][ANCHO],int x,int y){
-    bool validado = false;
-    if(mapa[y][x] == static_cast<char>(178) )
-        validado = false;
-    else
-        validado = true;
-    return validado;
-}
+// --------------------------------------------------
+// INICIO DEL JUEGO
+// --------------------------------------------------
 
-void iniciar(){
+void iniciar() {
     ocultar_cursor();
     setlocale(LC_ALL, "C");
+
+    // Estado del jugador.
+    int jx = 3;
+    int jy = 3;
+
+    Direccion direccion = Direccion::Arriba;
+
+    // Mapa original: se conserva su distribución.
     char mapa[FILAS][ANCHO] = {
         "\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2",
         "\xB2                                                        \xB2                                                            \xB2",
@@ -107,75 +137,142 @@ void iniciar(){
     };
 
     system("cls");
-    printf(AZUL);
-    imprimir_mapa(mapa);
-    Beep(523, 200); /* Do5 por 200 ms */
-    Beep(659, 200); /* Mi5 por 200 ms */
-    printf(VERDE);
-    gotoxy(jx,jy); cout<<jugador<<"\n";
-    while(1){
-        if( kbhit() ){
-            teclaP = getch();
 
-            if (teclaP == 0 || teclaP == 224 || teclaP == -32) {
-                teclaP = getch();
-                if (teclaP == KEY_UP) {
-                    direccion = 0;
-                } else if (teclaP == KEY_RIGHT) {
-                    direccion = 1;
-                } else if (teclaP == KEY_DOWN) {
-                    direccion = 2;
-                } else if (teclaP == KEY_LEFT) {
-                    direccion = 3;
-                } else {
-                    continue;
+    std::printf("%s", AZUL);
+    imprimir_mapa(mapa);
+
+    Beep(523, 200);
+    Beep(659, 200);
+
+    std::printf("%s", VERDE);
+
+    gotoxy(jx, jy);
+    std::cout << JUGADOR << '\n';
+
+    while (true) {
+        if (kbhit()) {
+            int tecla = getch();
+
+            // Las teclas de dirección utilizan dos lecturas.
+            if (tecla == 0 || tecla == 224 || tecla == -32) {
+                tecla = getch();
+
+                switch (tecla) {
+                    case KEY_UP:
+                        direccion = Direccion::Arriba;
+                        break;
+
+                    case KEY_RIGHT:
+                        direccion = Direccion::Derecha;
+                        break;
+
+                    case KEY_DOWN:
+                        direccion = Direccion::Abajo;
+                        break;
+
+                    case KEY_LEFT:
+                        direccion = Direccion::Izquierda;
+                        break;
+
+                    default:
+                        continue;
                 }
             }
-            //Colisión con mapa
-            if (direccion == 0){
-                esXYvalida = validarXY(mapa,jx,jy-pasos);
-                if(esXYvalida)
-                    jy = jy - pasos;
-            } else if (direccion == 1){
-                esXYvalida = validarXY(mapa,jx+pasos,jy);
-                if(esXYvalida)
-                    jx = jx + pasos;
-            } else if (direccion == 2){
-                esXYvalida = validarXY(mapa,jx,jy+pasos);
-                if(esXYvalida)
-                    jy = jy + pasos;
-            } else if (direccion == 3){
-                esXYvalida = validarXY(mapa,jx-pasos,jy);
-                if(esXYvalida)
-                    jx = jx - pasos;
+
+            // Calcular la posición siguiente.
+            int nuevoX = jx;
+            int nuevoY = jy;
+
+            switch (direccion) {
+                case Direccion::Arriba:
+                    nuevoY -= PASOS;
+                    break;
+
+                case Direccion::Derecha:
+                    nuevoX += PASOS;
+                    break;
+
+                case Direccion::Abajo:
+                    nuevoY += PASOS;
+                    break;
+
+                case Direccion::Izquierda:
+                    nuevoX -= PASOS;
+                    break;
             }
-            printf(VERDE);
-            gotoxy(0,29);printf("%d,%d",jx,jy);
-            gotoxy(jx,jy); cout<<jugador<<"\n";
+
+            // Actualizar solamente si la posición es válida.
+            if (validarXY(mapa, nuevoX, nuevoY)) {
+                jx = nuevoX;
+                jy = nuevoY;
+            }
+
+            std::printf("%s", VERDE);
+
+            gotoxy(0, 29);
+            std::printf("%d,%d", jx, jy);
+
+            gotoxy(jx, jy);
+            std::cout << JUGADOR << '\n';
+
             Beep(659, 20);
         }
     }
 }
 
-void instrucciones(){
+// --------------------------------------------------
+// INSTRUCCIONES
+// --------------------------------------------------
+
+void instrucciones() {
     system("cls");
-    cout<<"Instrucciones";
-    cout<<"\n presiona la barra para saltar";
+
+    std::cout << "Instrucciones";
+    std::cout << "\n presiona la barra para saltar";
+
     getche();
 }
 
-int main(){
+// --------------------------------------------------
+// FUNCIÓN PRINCIPAL
+// --------------------------------------------------
+
+int main() {
     setlocale(LC_ALL, "Spanish");
-    do{
+
+    do {
         system("cls");
-        gotoxy(10,10); cout<<"1 Iniciar";
-        gotoxy(10,11); cout<<"2 instrucciones";
-        gotoxy(10,12); cout<<"3 Salir";
-        gotoxy(10,13); cout<<"Selecciona opción: ";
+
+        gotoxy(10, 10);
+        std::cout << "1 Iniciar";
+
+        gotoxy(10, 11);
+        std::cout << "2 instrucciones";
+
+        gotoxy(10, 12);
+        std::cout << "3 Salir";
+
+        gotoxy(10, 13);
+        std::cout << "Selecciona opcion: ";
+
         char opcion = getche();
-        if(opcion == '1') iniciar();
-        else if(opcion == '2') instrucciones();
-        else if(opcion == '3') exit(0);
-    }while(1);
+
+        if (opcion == '1') {
+            iniciar();
+        }
+        else if (opcion == '2') {
+            instrucciones();
+        }
+        else if (opcion == '3') {
+            std::exit(0);
+        }
+
+    } while (true);
+
     return 0;
 }
+
+
+
+
+
