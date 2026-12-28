@@ -22,11 +22,9 @@ constexpr char JUGADOR = static_cast<char>(178);
 constexpr char MURO = static_cast<char>(178);
 
 // Colores ANSI.
-constexpr char ROJO[] = "\x1b[31m";
 constexpr char VERDE[] = "\x1b[32m";
-constexpr char AMARILLO[] = "\x1b[33m";
 constexpr char AZUL[] = "\x1b[34m";
-constexpr char RESET[] = "\x1b[0m";
+
 
 // Direcciones posibles del jugador.
 enum class Direccion {
@@ -81,7 +79,7 @@ bool validarXY(
     int y
 ) {
     // Comprobar que las coordenadas estén dentro del mapa.
-    if (x < 0 || x >= ANCHO || y < 0 || y >= FILAS) {
+    if (x < 0 || x > ANCHO || y < 0 || y > FILAS) {
         return false;
     }
 
@@ -98,8 +96,8 @@ void iniciar() {
     setlocale(LC_ALL, "C");
 
     // Estado del jugador.
-    int jx = 3;
-    int jy = 3;
+    int jx = 1;
+    int jy = 1;
 
     Direccion direccion = Direccion::Arriba;
 
@@ -179,43 +177,43 @@ void iniciar() {
                 }
             }
 
-            // Calcular la posición siguiente.
-            int nuevoX = jx;
-            int nuevoY = jy;
 
-            switch (direccion) {
-                case Direccion::Arriba:
-                    nuevoY -= PASOS;
-                    break;
+                // Calcular la posición siguiente.
+                int nuevoX = jx;
+                int nuevoY = jy;
 
-                case Direccion::Derecha:
-                    nuevoX += PASOS;
-                    break;
+                switch (direccion) {
+                    case Direccion::Arriba:
+                        nuevoY -= PASOS;
+                        break;
 
-                case Direccion::Abajo:
-                    nuevoY += PASOS;
-                    break;
+                    case Direccion::Derecha:
+                        nuevoX += PASOS;
+                        break;
 
-                case Direccion::Izquierda:
-                    nuevoX -= PASOS;
-                    break;
-            }
+                    case Direccion::Abajo:
+                        nuevoY += PASOS;
+                        break;
 
-            // Actualizar solamente si la posición es válida.
-            if (validarXY(mapa, nuevoX, nuevoY)) {
-                jx = nuevoX;
-                jy = nuevoY;
-            }
+                    case Direccion::Izquierda:
+                        nuevoX -= PASOS;
+                        break;
+                }
 
-            std::printf("%s", VERDE);
+                // Actualizar solamente si la posición es válida.
 
-            gotoxy(0, 29);
-            std::printf("%d,%d", jx, jy);
+                if (validarXY(mapa, nuevoX, nuevoY)) {
+                    jx = nuevoX;
+                    jy = nuevoY;
+                }
 
-            gotoxy(jx, jy);
-            std::cout << JUGADOR << '\n';
+                std::printf("%s", VERDE);
+                gotoxy(jx, jy);
+                std::cout << JUGADOR << '\n';
+                gotoxy(0, 29);
+                std::printf("%d  ,%d ", jx, jy);
+                Beep(659, 20);
 
-            Beep(659, 20);
         }
     }
 }
@@ -228,7 +226,7 @@ void instrucciones() {
     system("cls");
 
     std::cout << "Instrucciones";
-    std::cout << "\n presiona la barra para saltar";
+    std::cout << "\n presiona las teclas de cursor para avanzar por el mapa";
 
     getche();
 }
@@ -271,8 +269,3 @@ int main() {
 
     return 0;
 }
-
-
-
-
-
