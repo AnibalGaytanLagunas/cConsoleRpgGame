@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <cstdio>
 #include <cstdlib>
@@ -15,6 +14,7 @@ constexpr int KEY_RIGHT = 77;
 // Dimensiones del mapa.
 constexpr int FILAS = 29;
 constexpr int ANCHO = 120;
+constexpr int ANCHO_VISIBLE = ANCHO - 1;
 
 // Configuración del jugador y del mapa.
 constexpr int PASOS = 1;
@@ -24,7 +24,6 @@ constexpr char MURO = static_cast<char>(178);
 // Colores ANSI.
 constexpr char VERDE[] = "\x1b[32m";
 constexpr char AZUL[] = "\x1b[34m";
-
 
 // Direcciones posibles del jugador.
 enum class Direccion {
@@ -65,7 +64,7 @@ void ocultar_cursor() {
 
 void imprimir_mapa(const char mapa[FILAS][ANCHO]) {
     for (int y = 0; y < FILAS; ++y) {
-        for (int x = 0; x < ANCHO; ++x) {
+        for (int x = 0; x < ANCHO_VISIBLE; ++x) {
             std::putchar(mapa[y][x]);
         }
 
@@ -79,7 +78,8 @@ bool validarXY(
     int y
 ) {
     // Comprobar que las coordenadas estén dentro del mapa.
-    if (x < 0 || x > ANCHO || y < 0 || y > FILAS) {
+    if (x < 0 || x >= ANCHO_VISIBLE ||
+        y < 0 || y >= FILAS) {
         return false;
     }
 
@@ -102,7 +102,7 @@ void iniciar() {
     Direccion direccion = Direccion::Arriba;
 
     // Mapa original: se conserva su distribución.
-    char mapa[FILAS][ANCHO] = {
+char mapa[FILAS][ANCHO] = {
         "\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2",
         "\xB2                                                        \xB2                                                            \xB2",
         "\xB2                                                        \xB2                                                            \xB2",
@@ -148,72 +148,81 @@ void iniciar() {
     std::cout << JUGADOR << '\n';
 
     while (true) {
+
         if (kbhit()) {
+
             int tecla = getch();
 
-            // Las teclas de dirección utilizan dos lecturas.
-            if (tecla == 0 || tecla == 224 || tecla == -32) {
-                tecla = getch();
-
-                switch (tecla) {
-                    case KEY_UP:
-                        direccion = Direccion::Arriba;
-                        break;
-
-                    case KEY_RIGHT:
-                        direccion = Direccion::Derecha;
-                        break;
-
-                    case KEY_DOWN:
-                        direccion = Direccion::Abajo;
-                        break;
-
-                    case KEY_LEFT:
-                        direccion = Direccion::Izquierda;
-                        break;
-
-                    default:
-                        continue;
-                }
+            // Ignorar cualquier tecla que no sea una tecla extendida.
+            if (tecla != 0 && tecla != 224 && tecla != -32) {
+                continue;
             }
 
+            // Leer el código de la tecla extendida.
+            tecla = getch();
 
-                // Calcular la posición siguiente.
-                int nuevoX = jx;
-                int nuevoY = jy;
+            // Identificar exclusivamente las cuatro flechas.
+            switch (tecla) {
 
-                switch (direccion) {
-                    case Direccion::Arriba:
-                        nuevoY -= PASOS;
-                        break;
+                case KEY_UP:
+                    direccion = Direccion::Arriba;
+                    break;
 
-                    case Direccion::Derecha:
-                        nuevoX += PASOS;
-                        break;
+                case KEY_RIGHT:
+                    direccion = Direccion::Derecha;
+                    break;
 
-                    case Direccion::Abajo:
-                        nuevoY += PASOS;
-                        break;
+                case KEY_DOWN:
+                    direccion = Direccion::Abajo;
+                    break;
 
-                    case Direccion::Izquierda:
-                        nuevoX -= PASOS;
-                        break;
-                }
+                case KEY_LEFT:
+                    direccion = Direccion::Izquierda;
+                    break;
 
-                // Actualizar solamente si la posición es válida.
+                default:
+                    continue;
+            }
 
-                if (validarXY(mapa, nuevoX, nuevoY)) {
-                    jx = nuevoX;
-                    jy = nuevoY;
-                }
+            // Calcular la posición siguiente.
+            int nuevoX = jx;
+            int nuevoY = jy;
 
-                std::printf("%s", VERDE);
-                gotoxy(jx, jy);
-                std::cout << JUGADOR << '\n';
-                gotoxy(0, 29);
-                std::printf("%d  ,%d ", jx, jy);
-                Beep(659, 20);
+            switch (direccion) {
 
+                case Direccion::Arriba:
+                    nuevoY -= PASOS;
+                    break;
+
+                case Direccion::Derecha:
+                    nuevoX += PASOS;
+                    break;
+
+                case Direccion::Abajo:
+                    nuevoY += PASOS;
+                    break;
+
+                case Direccion::Izquierda:
+                    nuevoX -= PASOS;
+                    break;
+            }
+
+            // Actualizar solamente si la posición es válida.
+            if (validarXY(mapa, nuevoX, nuevoY)) {
+                jx = nuevoX;
+                jy = nuevoY;
+            }
+
+            // Dibujar al jugador.
+            std::printf("%s", VERDE);
+            gotoxy(jx, jy);
+            std::cout << JUGADOR << '\n';
+
+            // Mostrar coordenadas.
+            gotoxy(0, 29);
+            std::printf("%d, %d ", jx, jy);
+
+            Beep(659, 20);
         }
     }
 }
@@ -269,3 +278,9 @@ int main() {
 
     return 0;
 }
+
+
+
+
+
+
