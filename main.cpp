@@ -1,11 +1,13 @@
 #include <iostream>
+#include <fstream>
+#include <string>
 #include <cstdio>
 #include <cstdlib>
 #include <conio.h>
 #include <windows.h>
 #include <locale.h>
 
-// C骴igos de las teclas de direcci髇.
+// C贸digos de las teclas de direcci贸n.
 constexpr int KEY_UP = 72;
 constexpr int KEY_DOWN = 80;
 constexpr int KEY_LEFT = 75;
@@ -16,7 +18,7 @@ constexpr int FILAS = 29;
 constexpr int ANCHO = 120;
 constexpr int ANCHO_VISIBLE = ANCHO - 1;
 
-// Configuraci髇 del jugador y del mapa.
+// Configuraci贸n del jugador y del mapa.
 constexpr int PASOS = 1;
 constexpr char JUGADOR = static_cast<char>(178);
 constexpr char MURO = static_cast<char>(178);
@@ -72,18 +74,58 @@ void imprimir_mapa(const char mapa[FILAS][ANCHO]) {
     }
 }
 
+bool cargar_mapa(
+    const char* archivo,
+    char mapa[FILAS][ANCHO]
+) {
+    std::ifstream entrada(archivo);
+
+    if (!entrada.is_open()) {
+        return false;
+    }
+
+    std::string linea;
+
+    for (int y = 0; y < FILAS; ++y) {
+        if (!std::getline(entrada, linea) ||
+            linea.length() != ANCHO_VISIBLE) {
+            return false;
+        }
+
+        for (int x = 0; x < ANCHO_VISIBLE; ++x) {
+            if (linea[x] == '#') {
+                mapa[y][x] = MURO;
+            }
+            else if (linea[x] == '.') {
+                mapa[y][x] = ' ';
+            }
+            else {
+                return false;
+            }
+        }
+
+        mapa[y][ANCHO_VISIBLE] = '\0';
+    }
+
+    if (std::getline(entrada, linea)) {
+        return false;
+    }
+
+    return true;
+}
+
 bool validarXY(
     const char mapa[FILAS][ANCHO],
     int x,
     int y
 ) {
-    // Comprobar que las coordenadas est閚 dentro del mapa.
+    // Comprobar que las coordenadas est茅n dentro del mapa.
     if (x < 0 || x >= ANCHO_VISIBLE ||
         y < 0 || y >= FILAS) {
         return false;
     }
 
-    // Comprobar que la posici髇 no contenga una pared.
+    // Comprobar que la posici贸n no contenga una pared.
     return mapa[y][x] != MURO;
 }
 
@@ -101,38 +143,16 @@ void iniciar() {
 
     Direccion direccion = Direccion::Arriba;
 
-    // Mapa original: se conserva su distribuci髇.
-char mapa[FILAS][ANCHO] = {
-        "\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2",
-        "\xB2                                                        \xB2                                                            \xB2",
-        "\xB2                                                        \xB2                                                            \xB2",
-        "\xB2                                                        \xB2                                                            \xB2",
-        "\xB2                                                        \xB2                                                            \xB2",
-        "\xB2                                                        \xB2                                                            \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2                                                                                                                     \xB2",
-        "\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2\xB2"
-    };
+    // Cargar el mapa desde un archivo externo.
+    char mapa[FILAS][ANCHO];
+
+    if (!cargar_mapa("mapa.txt", mapa)) {
+        system("cls");
+        std::cout << "Error al cargar el mapa.";
+        std::cout << "\nVerifica que mapa.txt tenga 29 filas de 119 caracteres.";
+        getch();
+        return;
+    }
 
     system("cls");
 
@@ -158,7 +178,7 @@ char mapa[FILAS][ANCHO] = {
                 continue;
             }
 
-            // Leer el c骴igo de la tecla extendida.
+            // Leer el c贸digo de la tecla extendida.
             tecla = getch();
 
             // Identificar exclusivamente las cuatro flechas.
@@ -184,7 +204,7 @@ char mapa[FILAS][ANCHO] = {
                     continue;
             }
 
-            // Calcular la posici髇 siguiente.
+            // Calcular la posici贸n siguiente.
             int nuevoX = jx;
             int nuevoY = jy;
 
@@ -207,7 +227,7 @@ char mapa[FILAS][ANCHO] = {
                     break;
             }
 
-            // Actualizar solamente si la posici髇 es v醠ida.
+            // Actualizar solamente si la posici贸n es v谩lida.
             if (validarXY(mapa, nuevoX, nuevoY)) {
                 jx = nuevoX;
                 jy = nuevoY;
@@ -241,7 +261,7 @@ void instrucciones() {
 }
 
 // --------------------------------------------------
-// FUNCI覰 PRINCIPAL
+// FUNCI脫N PRINCIPAL
 // --------------------------------------------------
 
 int main() {
