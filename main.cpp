@@ -8,6 +8,7 @@
 #include <locale.h>
 #include "consolaf.h"
 #include "mapa.h"
+#include "menu.h"
 
 // Códigos de las teclas de dirección.
 constexpr int KEY_UP = 72;
@@ -42,7 +43,7 @@ void iniciar() {
 
     Direccion direccion = Direccion::Arriba;
 
-    char mapa[FILAS][ANCHO]; //mapa vacio
+    char mapa[FILAS][ANCHO]; // Matriz donde se cargará el mapa.
 
     if (!cargar_mapa("mapa.txt", mapa)) {
         system("cls");
