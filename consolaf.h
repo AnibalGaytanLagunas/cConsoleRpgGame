@@ -6,7 +6,7 @@
     #endif
         void gotoxy(int x, int y);
         void ocultar_cursor();
-
+        void limpiar_pantalla();
     #ifdef __cplusplus
     }
     #endif

@@ -18,3 +18,7 @@ void ocultar_cursor() {
         SetConsoleCursorInfo(consola, &info);
     }
 }
+
+void limpiar_pantalla(){
+    system("cls");
+}

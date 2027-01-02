@@ -40,29 +40,41 @@ void iniciar() {
     // Estado del jugador.
     int jx = 1;
     int jy = 1;
-
+    int piso_x = jx;
+    int piso_y = jy;
+    int restaura_piso;
     Direccion direccion = Direccion::Arriba;
 
     char mapa[FILAS][ANCHO]; // Matriz donde se cargará el mapa.
+    char items[FILAS][ANCHO]; // Matriz donde se cargarán los items.
+
 
     if (!cargar_mapa("mapa.txt", mapa)) {
-        system("cls");
+        limpiar_pantalla();
         std::cout << "Error al cargar el mapa.";
         std::cout << "\nVerifica que mapa.txt tenga 29 filas de 119 caracteres.";
         getch();
         return;
     }
 
-    system("cls");
 
+    if (!cargar_items("items.txt", items)) {
+        limpiar_pantalla();
+        std::cout << "Error al cargar los items.";
+        std::cout << "\nVerifica que items.txt tenga 29 filas de 119 caracteres.";
+        getch();
+        return;
+    }
+    limpiar_pantalla();
     std::printf("%s", AZUL);
     imprimir_mapa(mapa);
-
+    gotoxy(0, 0);
+    imprimir_items(items);
+    std::putchar('\n');
     Beep(523, 200);
     Beep(659, 200);
-
+    restaura_piso = mapa[piso_y][piso_x];
     std::printf("%s", VERDE);
-
     gotoxy(jx, jy);
     std::cout << JUGADOR << '\n';
 
@@ -126,8 +138,10 @@ void iniciar() {
 
             // Actualizar solamente si la posición es válida.
             if (validarXY(mapa, nuevoX, nuevoY)) {
+                gotoxy(jx, jy); std::putchar(restaura_piso); //std::putchar('\n');
                 jx = nuevoX;
                 jy = nuevoY;
+                restaura_piso = mapa[nuevoY][nuevoX];
             }
 
             // Dibujar al jugador.

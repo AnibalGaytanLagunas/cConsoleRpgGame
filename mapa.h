@@ -18,4 +18,6 @@ bool validarXY(
     int y
 );
 
+void imprimir_items(const char items[FILAS][ANCHO]);
+bool cargar_items( const char* archivo, char items[FILAS][ANCHO] );
 #endif
