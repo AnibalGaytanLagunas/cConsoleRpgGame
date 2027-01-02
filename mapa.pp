@@ -1,0 +1,46 @@
+
+
+void imprimir_mapa(const char mapa[FILAS][ANCHO]) {
+    for (int y = 0; y < FILAS; ++y) {
+        for (int x = 0; x < ANCHO_VISIBLE; ++x) {
+            std::putchar(mapa[y][x]);
+        }
+        std::putchar('\n');
+    }
+}
+
+bool cargar_mapa( const char* archivo, char mapa[FILAS][ANCHO] ){
+    std::ifstream entrada(archivo);
+
+    if (!entrada.is_open()) {
+        return false;
+    }
+    std::string linea;
+
+    for (int y = 0; y < FILAS; ++y) {
+        if (!std::getline(entrada, linea) ||
+            linea.length() != ANCHO_VISIBLE) {
+            return false;
+        }
+
+        for (int x = 0; x < ANCHO_VISIBLE; ++x) {
+            if (linea[x] == '#') {
+                mapa[y][x] = MURO;
+            }
+            else if (linea[x] == '.') {
+                mapa[y][x] = ' ';
+            }
+            else {
+                return false;
+            }
+        }
+
+        mapa[y][ANCHO_VISIBLE] = '\0';
+    }
+
+    if (std::getline(entrada, linea)) {
+        return false;
+    }
+
+    return true;
+}

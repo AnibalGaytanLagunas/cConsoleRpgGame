@@ -32,7 +32,13 @@
 			<Add option="-Wall" />
 			<Add option="-fexceptions" />
 		</Compiler>
+		<Unit filename="consolaf.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="consolaf.h" />
 		<Unit filename="main.cpp" />
+		<Unit filename="mapa.cpp" />
+		<Unit filename="mapa.h" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>

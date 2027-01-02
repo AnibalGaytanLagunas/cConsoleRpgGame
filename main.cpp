@@ -6,17 +6,14 @@
 #include <conio.h>
 #include <windows.h>
 #include <locale.h>
+#include "consolaf.h"
+#include "mapa.h"
 
 // Códigos de las teclas de dirección.
 constexpr int KEY_UP = 72;
 constexpr int KEY_DOWN = 80;
 constexpr int KEY_LEFT = 75;
 constexpr int KEY_RIGHT = 77;
-
-// Dimensiones del mapa.
-constexpr int FILAS = 29;
-constexpr int ANCHO = 120;
-constexpr int ANCHO_VISIBLE = ANCHO - 1;
 
 // Configuración del jugador y del mapa.
 constexpr int PASOS = 1;
@@ -35,104 +32,6 @@ enum class Direccion {
     Izquierda
 };
 
-// --------------------------------------------------
-// FUNCIONES DE CONSOLA
-// --------------------------------------------------
-
-void gotoxy(int x, int y) {
-    HANDLE consola = GetStdHandle(STD_OUTPUT_HANDLE);
-
-    COORD cursor;
-    cursor.X = static_cast<SHORT>(x);
-    cursor.Y = static_cast<SHORT>(y);
-
-    SetConsoleCursorPosition(consola, cursor);
-}
-
-void ocultar_cursor() {
-    HANDLE consola = GetStdHandle(STD_OUTPUT_HANDLE);
-
-    CONSOLE_CURSOR_INFO info;
-
-    if (GetConsoleCursorInfo(consola, &info)) {
-        info.bVisible = FALSE;
-        SetConsoleCursorInfo(consola, &info);
-    }
-}
-
-// --------------------------------------------------
-// FUNCIONES DEL MAPA
-// --------------------------------------------------
-
-void imprimir_mapa(const char mapa[FILAS][ANCHO]) {
-    for (int y = 0; y < FILAS; ++y) {
-        for (int x = 0; x < ANCHO_VISIBLE; ++x) {
-            std::putchar(mapa[y][x]);
-        }
-
-        std::putchar('\n');
-    }
-}
-
-bool cargar_mapa(
-    const char* archivo,
-    char mapa[FILAS][ANCHO]
-) {
-    std::ifstream entrada(archivo);
-
-    if (!entrada.is_open()) {
-        return false;
-    }
-
-    std::string linea;
-
-    for (int y = 0; y < FILAS; ++y) {
-        if (!std::getline(entrada, linea) ||
-            linea.length() != ANCHO_VISIBLE) {
-            return false;
-        }
-
-        for (int x = 0; x < ANCHO_VISIBLE; ++x) {
-            if (linea[x] == '#') {
-                mapa[y][x] = MURO;
-            }
-            else if (linea[x] == '.') {
-                mapa[y][x] = ' ';
-            }
-            else {
-                return false;
-            }
-        }
-
-        mapa[y][ANCHO_VISIBLE] = '\0';
-    }
-
-    if (std::getline(entrada, linea)) {
-        return false;
-    }
-
-    return true;
-}
-
-bool validarXY(
-    const char mapa[FILAS][ANCHO],
-    int x,
-    int y
-) {
-    // Comprobar que las coordenadas estén dentro del mapa.
-    if (x < 0 || x >= ANCHO_VISIBLE ||
-        y < 0 || y >= FILAS) {
-        return false;
-    }
-
-    // Comprobar que la posición no contenga una pared.
-    return mapa[y][x] != MURO;
-}
-
-// --------------------------------------------------
-// INICIO DEL JUEGO
-// --------------------------------------------------
-
 void iniciar() {
     ocultar_cursor();
     setlocale(LC_ALL, "C");
@@ -143,8 +42,7 @@ void iniciar() {
 
     Direccion direccion = Direccion::Arriba;
 
-    // Cargar el mapa desde un archivo externo.
-    char mapa[FILAS][ANCHO];
+    char mapa[FILAS][ANCHO]; //mapa vacio
 
     if (!cargar_mapa("mapa.txt", mapa)) {
         system("cls");
@@ -178,8 +76,7 @@ void iniciar() {
                 continue;
             }
 
-            // Leer el código de la tecla extendida.
-            tecla = getch();
+            tecla = getch(); // Leer el código de la tecla extendida.
 
             // Identificar exclusivamente las cuatro flechas.
             switch (tecla) {
@@ -203,7 +100,6 @@ void iniciar() {
                 default:
                     continue;
             }
-
             // Calcular la posición siguiente.
             int nuevoX = jx;
             int nuevoY = jy;
@@ -247,41 +143,10 @@ void iniciar() {
     }
 }
 
-// --------------------------------------------------
-// INSTRUCCIONES
-// --------------------------------------------------
-
-void instrucciones() {
-    system("cls");
-
-    std::cout << "Instrucciones";
-    std::cout << "\n presiona las teclas de cursor para avanzar por el mapa";
-
-    getche();
-}
-
-// --------------------------------------------------
-// FUNCIÓN PRINCIPAL
-// --------------------------------------------------
-
 int main() {
     setlocale(LC_ALL, "Spanish");
-
     do {
-        system("cls");
-
-        gotoxy(10, 10);
-        std::cout << "1 Iniciar";
-
-        gotoxy(10, 11);
-        std::cout << "2 instrucciones";
-
-        gotoxy(10, 12);
-        std::cout << "3 Salir";
-
-        gotoxy(10, 13);
-        std::cout << "Selecciona opcion: ";
-
+        menu();
         char opcion = getche();
 
         if (opcion == '1') {
@@ -293,14 +158,6 @@ int main() {
         else if (opcion == '3') {
             std::exit(0);
         }
-
     } while (true);
-
     return 0;
 }
-
-
-
-
-
-
