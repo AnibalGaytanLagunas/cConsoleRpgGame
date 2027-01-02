@@ -19,5 +19,11 @@ bool validarXY(
 );
 
 void imprimir_items(const char items[FILAS][ANCHO]);
-bool cargar_items( const char* archivo, char items[FILAS][ANCHO] );
+
+bool cargar_items(
+    const char* archivo,
+    const char mapa[FILAS][ANCHO],
+    char items[FILAS][ANCHO]
+);
+
 #endif
