@@ -1,6 +1,4 @@
 #include <iostream>
-#include <fstream>
-#include <string>
 #include <cstdio>
 #include <cstdlib>
 #include <conio.h>
@@ -19,7 +17,6 @@ constexpr int KEY_RIGHT = 77;
 // Configuración del jugador y del mapa.
 constexpr int PASOS = 1;
 constexpr char JUGADOR = static_cast<char>(178);
-constexpr char MURO = static_cast<char>(178);
 
 // Colores ANSI.
 constexpr char VERDE[] = "\x1b[32m";
@@ -40,14 +37,12 @@ void iniciar() {
     // Estado del jugador.
     int jx = 1;
     int jy = 1;
-    int piso_x = jx;
-    int piso_y = jy;
     int restaura_piso;
+    int inventario = 0;
     Direccion direccion = Direccion::Arriba;
 
-    char mapa[FILAS][ANCHO]; // Matriz donde se cargará el mapa.
-    char items[FILAS][ANCHO]; // Matriz donde se cargarán los items.
-
+    char mapa[FILAS][ANCHO];
+    char items[FILAS][ANCHO];
 
     if (!cargar_mapa("mapa.txt", mapa)) {
         limpiar_pantalla();
@@ -57,31 +52,35 @@ void iniciar() {
         return;
     }
 
-
-    if (!cargar_items("items.txt", items)) {
+    if (!cargar_items("items.txt", mapa, items)) {
         limpiar_pantalla();
         std::cout << "Error al cargar los items.";
-        std::cout << "\nVerifica que items.txt tenga 29 filas de 119 caracteres.";
+        std::cout << "\nVerifica que items.txt tenga 29 filas de 119 caracteres y que los objetos estén sobre el suelo.";
         getch();
         return;
     }
+
     limpiar_pantalla();
     std::printf("%s", AZUL);
     imprimir_mapa(mapa);
-    gotoxy(0, 0);
     imprimir_items(items);
-    std::putchar('\n');
+
     Beep(523, 200);
     Beep(659, 200);
-    restaura_piso = mapa[piso_y][piso_x];
+
+    restaura_piso = mapa[jy][jx];
+
+    // Dibujar al jugador.
     std::printf("%s", VERDE);
     gotoxy(jx, jy);
-    std::cout << JUGADOR << '\n';
+    std::cout << JUGADOR;
+
+    // Mostrar el inventario y la posición iniciales.
+    gotoxy(0, FILAS);
+    std::printf("Inventario: %d  Posicion: %d, %d", inventario, jx, jy);
 
     while (true) {
-
         if (kbhit()) {
-
             int tecla = getch();
 
             // Ignorar cualquier tecla que no sea una tecla extendida.
@@ -89,11 +88,10 @@ void iniciar() {
                 continue;
             }
 
-            tecla = getch(); // Leer el código de la tecla extendida.
+            tecla = getch();
 
             // Identificar exclusivamente las cuatro flechas.
             switch (tecla) {
-
                 case KEY_UP:
                     direccion = Direccion::Arriba;
                     break;
@@ -113,12 +111,12 @@ void iniciar() {
                 default:
                     continue;
             }
+
             // Calcular la posición siguiente.
             int nuevoX = jx;
             int nuevoY = jy;
 
             switch (direccion) {
-
                 case Direccion::Arriba:
                     nuevoY -= PASOS;
                     break;
@@ -138,20 +136,30 @@ void iniciar() {
 
             // Actualizar solamente si la posición es válida.
             if (validarXY(mapa, nuevoX, nuevoY)) {
-                gotoxy(jx, jy); std::putchar(restaura_piso); //std::putchar('\n');
+                // Restaurar el suelo de la posición anterior.
+                gotoxy(jx, jy);
+                std::putchar(restaura_piso);
+
                 jx = nuevoX;
                 jy = nuevoY;
-                restaura_piso = mapa[nuevoY][nuevoX];
+
+                // Recoger el objeto si existe en la nueva posición.
+                if (items[jy][jx] == 'O') {
+                    ++inventario;
+                    items[jy][jx] = 'X';
+                }
+
+                restaura_piso = mapa[jy][jx];
             }
 
             // Dibujar al jugador.
             std::printf("%s", VERDE);
             gotoxy(jx, jy);
-            std::cout << JUGADOR << '\n';
+            std::cout << JUGADOR;
 
-            // Mostrar coordenadas.
-            gotoxy(0, 29);
-            std::printf("%d, %d ", jx, jy);
+            // Actualizar el inventario y las coordenadas.
+            gotoxy(0, FILAS);
+            std::printf("Inventario: %d  Posicion: %d, %d   ", inventario, jx, jy);
 
             Beep(659, 20);
         }
@@ -160,6 +168,7 @@ void iniciar() {
 
 int main() {
     setlocale(LC_ALL, "Spanish");
+
     do {
         menu();
         char opcion = getche();
@@ -174,5 +183,6 @@ int main() {
             std::exit(0);
         }
     } while (true);
+
     return 0;
 }
