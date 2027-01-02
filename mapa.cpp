@@ -17,7 +17,10 @@ void imprimir_mapa(const char mapa[FILAS][ANCHO]) {
     }
 }
 
-bool cargar_mapa( const char* archivo, char mapa[FILAS][ANCHO] ) {
+bool cargar_mapa(
+    const char* archivo,
+    char mapa[FILAS][ANCHO]
+) {
     std::ifstream entrada(archivo);
 
     if (!entrada.is_open()) {
@@ -67,22 +70,23 @@ bool validarXY(
     return mapa[y][x] != MURO;
 }
 
-
-
-
 void imprimir_items(const char items[FILAS][ANCHO]) {
     for (int y = 0; y < FILAS; ++y) {
         for (int x = 0; x < ANCHO_VISIBLE; ++x) {
-            if (items[y][x] == 'O'){
-                gotoxy(x, y);std::putchar(items[y][x]);std::putchar('\0');
+            if (items[y][x] == 'O') {
+                gotoxy(x, y);
+                std::putchar(items[y][x]);
             }
         }
     }
 }
 
-bool cargar_items( const char* archivo_i, char items[FILAS][ANCHO] ) {
-
-    std::ifstream entrada(archivo_i);
+bool cargar_items(
+    const char* archivo,
+    const char mapa[FILAS][ANCHO],
+    char items[FILAS][ANCHO]
+) {
+    std::ifstream entrada(archivo);
 
     if (!entrada.is_open()) {
         return false;
@@ -97,14 +101,16 @@ bool cargar_items( const char* archivo_i, char items[FILAS][ANCHO] ) {
         }
 
         for (int x = 0; x < ANCHO_VISIBLE; ++x) {
-            if (linea[x] == '#') {
-                items[y][x] = 'X';
-            }
-            else if (linea[x] == '.') {
-                items[y][x] = 'X';
-            }
-            else if(linea[x] == 'O'){
+            if (linea[x] == 'O') {
+                // No permitir objetos colocados dentro de un muro.
+                if (mapa[y][x] == MURO) {
+                    return false;
+                }
+
                 items[y][x] = 'O';
+            }
+            else if (linea[x] == '#' || linea[x] == '.') {
+                items[y][x] = 'X';
             }
             else {
                 return false;
